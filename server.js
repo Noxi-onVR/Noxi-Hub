@@ -256,7 +256,7 @@ const actions = {
     // the Founder. Once a founder exists, taking the name "Noxi" later
     // never grants the crown or the Founder Editor.
     const founder =
-      usernameKey === "noxi" && !data.users.some((u) => u.isFounder);
+      (usernameKey === "noxi" || usernameKey === "noxihub-offical") && !data.users.some((u) => u.isFounder);
     const salt = crypto.randomBytes(16).toString("hex");
     const user = {
       id: data.nextUserId++,
