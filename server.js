@@ -83,7 +83,7 @@ function sha256Hex(text) {
   return crypto.createHash("sha256").update(text).digest("hex");
 }
 
-const PW_ITERATIONS = 10_000;
+const PW_ITERATIONS = 1_000;
 function hashPassword(password, saltHex, iterations = PW_ITERATIONS) {
   return crypto
     .pbkdf2Sync(password, Buffer.from(saltHex, "hex"), iterations, 32, "sha256")
