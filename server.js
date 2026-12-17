@@ -83,9 +83,10 @@ function sha256Hex(text) {
   return crypto.createHash("sha256").update(text).digest("hex");
 }
 
-function hashPassword(password, saltHex) {
+const PW_ITERATIONS = 10_000;
+function hashPassword(password, saltHex, iterations = PW_ITERATIONS) {
   return crypto
-    .pbkdf2Sync(password, Buffer.from(saltHex, "hex"), 100_000, 32, "sha256")
+    .pbkdf2Sync(password, Buffer.from(saltHex, "hex"), iterations, 32, "sha256")
     .toString("hex");
 }
 
@@ -263,6 +264,7 @@ const actions = {
       usernameKey,
       passwordHash: hashPassword(password, salt),
       passwordSalt: salt,
+      pwIterations: PW_ITERATIONS,
       isGuest: false,
       isFounder: founder,
       displayName: null,
@@ -290,7 +292,8 @@ const actions = {
     for (const key of candidateKeys) {
       const user = findByUsernameKey(key);
       if (!user || user.isGuest || !user.passwordHash || !user.passwordSalt) continue;
-      if (!safeEqual(hashPassword(password, user.passwordSalt), user.passwordHash)) continue;
+      if (!safeEqual(hashPassword(password, user.passwordSalt, user.pwIterations || 100_000), user.passwordHash)) continue;
+      if ((user.pwIterations || 100_000) !== PW_ITERATIONS) { user.passwordHash = hashPassword(password, user.passwordSalt); user.pwIterations = PW_ITERATIONS; save(); }
       const token = createSession(user.id);
       return { token, user: userOut(user) };
     }
@@ -506,7 +509,7 @@ const actions = {
     if (args.password.length > 72) {
       throw new Error("Password can be at most 72 characters.");
     }
-    if (!safeEqual(hashPassword(args.password, user.passwordSalt), user.passwordHash)) {
+    if (!safeEqual(hashPassword(args.password, user.passwordSalt, user.pwIterations || 100_000), user.passwordHash)) {
       throw new Error("That password isn't right. Try again.");
     }
     const username = normalizeUsername(rawUsername);
