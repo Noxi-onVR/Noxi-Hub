@@ -1,1 +1,1 @@
-{"engines":{"node":">=18"},"name":"noxi-hub","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}
+{"description":"Noxi hub — cozy Christmas games portal with accounts, global chat and reviews.","engines":{"node":">=18"},"name":"noxi-hub","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}
