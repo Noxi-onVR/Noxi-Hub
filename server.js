@@ -14,7 +14,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 
 const PORT = process.env.PORT || 3000;
-const PUBLIC_DIR = path.join(__dirname, "public");
+const PUBLIC_DIR = require("fs").existsSync(path.join(__dirname,"public","index.html")) ? path.join(__dirname,"public") : __dirname;
 const DATA_FILE = path.join(__dirname, "data.json");
 const MAX_BODY_BYTES = 2_000_000; // avatar/site-icon uploads are base64
 
