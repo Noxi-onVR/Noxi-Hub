@@ -1,0 +1,118 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Noxi hub</title><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
+<style>body{margin:0;font-family:system-ui;color:#fff;background:linear-gradient(#061a4d,#0a2a6b 55%,#123a7a);min-height:100vh;overflow-x:hidden}
+.snow{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 130px 80px,#fff,transparent),radial-gradient(1.5px 1.5px at 70px 150px,#fff,transparent);background-size:180px 180px;animation:fall 9s linear infinite;opacity:.8}
+@keyframes fall{to{background-position:0 180px,0 180px,0 180px}}
+.wrap{max-width:900px;margin:auto;padding:28px 18px 110px;text-align:center;position:relative}
+h1{font-family:Georgia,serif;font-style:italic;font-size:clamp(52px,11vw,96px);margin:10px;background:linear-gradient(90deg,#ffb3d9,#fff,#9fd0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{background:rgba(10,25,60,.55);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:20px;backdrop-filter:blur(6px)}
+input{width:min(420px,90%);padding:13px;border-radius:999px;border:1px solid #ffffff55;background:#0a1c44;color:#fff;margin:6px}
+button{padding:12px 22px;border-radius:999px;border:0;background:#ffcf6e;font-weight:700;cursor:pointer;margin:6px}
+.guest{background:transparent;color:#cfe4ff;border:1px solid #ffffff66}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;margin-top:18px}
+.tile{background:rgba(255,255,255,.1);border-radius:16px;padding:18px 8px;color:#fff;text-decoration:none}
+.tile img{width:44px;height:44px;display:block;margin:0 auto 8px}
+#chatbox{height:320px;overflow:auto;text-align:left;background:rgba(0,0,0,.25);border-radius:14px;padding:12px}
+.msg{margin:8px 0}.msg b{color:#ffcf6e}
+nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(8,20,50,.85);border-radius:999px;padding:8px;display:flex;gap:4px}
+nav button{background:transparent;color:#fff;margin:0;padding:10px 16px}nav button.on{background:#ffcf6e;color:#222}
+.hidden{display:none}.err{color:#ffb3b3;min-height:20px}.clock{font-size:clamp(64px,14vw,120px);font-weight:800;text-shadow:0 4px 30px #9fd0ff88;line-height:1}
+.santa{position:fixed;top:9%;left:-30%;font-size:54px;pointer-events:none;animation:ride 26s linear infinite;z-index:1}
+@keyframes ride{0%{transform:translateX(0) translateY(0)}50%{transform:translateX(70vw) translateY(-24px)}100%{transform:translateX(140vw) translateY(0)}}
+.meteor{position:fixed;width:130px;height:3px;background:linear-gradient(90deg,#fff,transparent);border-radius:99px;pointer-events:none;transform:rotate(-32deg);animation:shoot 1.4s ease-out forwards;z-index:0}
+@keyframes shoot{to{transform:rotate(-32deg) translateX(-46vw) translateY(26vh);opacity:0}}
+#sub{transition:opacity .8s;min-height:24px;color:#dbeaff;font-size:18px}
+.badge{cursor:help;position:relative}.badge:hover::after{content:'Founder — Owner of Noxi Hub';position:absolute;bottom:130%;left:50%;transform:translateX(-50%);background:#111c3d;border:1px solid #ffcf6e;color:#fff;padding:6px 10px;border-radius:10px;font-size:12px;white-space:nowrap;z-index:5}
+</style></head><body><div class="snow"></div><div class="santa">🦌🦌🛷🎅</div>
+<div class="wrap"><div style="font-size:44px">🏠🎄⛄</div><h1>Noxi hub</h1><div id="sub"></div>
+<section id="gate" class="card"><h2>Make your account</h2>
+<input id="user" placeholder="Username" autocomplete="username"><br>
+<input id="pass" type="password" placeholder="Password" autocomplete="current-password">
+<div class="err" id="err"></div>
+<button onclick="go('/api/register')">Create account</button><button onclick="go('/api/login')">Log in</button><br>
+<button class="guest" onclick="guest()">I'll chat as a guest</button></section>
+<section id="home" class="hidden">
+<div class="clock" id="clock"></div><div id="date"></div><p id="hello"></p><div id="editor" class="hidden card"><h3>👑 Founder editor</h3>
+<input id="sitename" placeholder="Site name for everyone"><button onclick="saveSiteName()">Save name for everyone</button><br>
+<label style="cursor:pointer;text-decoration:underline">Upload site icon for everyone<input type="file" accept="image/*" class="hidden" onchange="saveSiteIcon(this)"></label></div>
+<div><img id="mypfp" style="width:64px;height:64px;border-radius:50%;object-fit:cover;background:#fff3" alt=""><br><input id="dispname" placeholder="Display name"><button onclick="saveProfile('display')">Save display name</button><br>
+<input id="newuser" placeholder="New username"><button onclick="saveProfile('username')">Change username</button><br>
+<label style="cursor:pointer;text-decoration:underline">Change profile picture<input type="file" accept="image/*" class="hidden" onchange="setPfp(this)"></label></div>
+<input id="q" placeholder="Search DuckDuckGo or type a website…" onkeydown="if(event.key==='Enter')search()"><button onclick="search()">Search</button>
+<div class="grid" id="grid"></div></section>
+<section id="chat" class="hidden card"><h2>🌍 Global chat</h2><p id="online">1 person online</p><div id="chatbox"></div>
+<input id="msg" placeholder="Say something…" maxlength="500" onkeydown="if(event.key==='Enter')sendMsg()"><button onclick="sendMsg()">Send</button></section>
+<section id="games" class="hidden card"><h2>🎮 Snowball Clicker</h2><p>Score: <b id="score">0</b></p>
+<button style="font-size:70px;background:none" onclick="score++;document.getElementById('score').textContent=score">⛄</button></section>
+<section id="ai" class="hidden card"><h2>🤖 Noxi AI</h2><div id="aibox" style="height:300px;overflow:auto;text-align:left;background:rgba(0,0,0,.25);border-radius:14px;padding:12px"></div>
+<input id="aimsg" placeholder="Ask Noxi AI…" onkeydown="if(event.key==='Enter')askAI()"><button onclick="askAI()">Send</button>
+<div><button class="guest" onclick="quickAI('game idea')">Game idea</button><button class="guest" onclick="quickAI('joke')">Tell me a joke</button><button class="guest" onclick="quickAI('who made this')">Who made this?</button></div></section>
+<section class="card" style="margin-top:20px"><h2>⭐ Reviews</h2>
+<div style="overflow:hidden"><div id="reviews" style="display:flex;gap:14px;animation:marquee 30s linear infinite;width:max-content"></div></div>
+<button onclick="document.getElementById('fb').classList.toggle('hidden')">💬 Feedback &amp; ideas</button>
+<div id="fb" class="hidden"><div id="stars" style="font-size:34px;cursor:pointer">★★★★★</div>
+<input id="fbtext" placeholder="Your feedback"><br><input id="fbidea" placeholder="Your idea"><br>
+<button onclick="sendReview()">Send review</button></div></section>
+<style>@keyframes marquee{to{transform:translateX(-50%)}}</style>
+</div>
+<nav id="nav" class="hidden"><button data-t="home" class="on">Home</button><button data-t="games">Games</button><button data-t="chat">Chat</button><button data-t="ai">AI</button></nav>
+<script>
+let token=localStorage.getItem('nh_token'),me=localStorage.getItem('nh_user'),score=0;
+const apps=[['youtube','FF0000','YouTube','https://youtube.com'],['tiktok','ffffff','TikTok','https://tiktok.com'],['discord','5865F2','Discord','https://discord.com'],['roblox','ffffff','Roblox','https://roblox.com'],['duckduckgo','DE5833','DuckDuckGo','https://duckduckgo.com'],['twitch','9146FF','Twitch','https://twitch.tv'],['spotify','1DB954','Spotify','https://spotify.com'],['github','ffffff','GitHub','https://github.com']];
+grid.innerHTML=apps.map(a=>`<a class="tile" target="_blank" rel="noopener" href="${a[3]}"><img alt="${a[2]}" src="https://cdn.simpleicons.org/${a[0]}/${a[1]}">${a[2]}</a>`).join('');
+async function post(p,b){const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(b||{})});return[r.ok,await r.json()]}
+async function go(p){const[ok,d]=await post(p,{username:user.value,password:pass.value});ok?enter(d):err.textContent=d.error}
+async function guest(){const[ok,d]=await post('/api/guest');enter(d)}
+function enter(d){token=d.token;me=d.username;localStorage.setItem('nh_token',token);localStorage.setItem('nh_user',me);
+ gate.classList.add('hidden');if(me.toLowerCase()==='noxi')editor.classList.remove('hidden');nav.classList.remove('hidden');show('home');hello.textContent='Welcome, '+me+' ❄️';loadChat()}
+function show(t){['home','chat','games','ai'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==t));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+function search(){const v=q.value.trim();if(!v)return;
+ const url=/^\S+\.\S+$/.test(v)?'https://'+v:'https://duckduckgo.com/?q='+encodeURIComponent(v);
+ window.open(url,'_blank','noopener')}
+async function loadChat(){if(!token)return;const r=await fetch('/api/messages',{headers:{Authorization:'Bearer '+token}});
+ if(!r.ok)return;const d=await r.json();
+ chatbox.innerHTML=d.messages.map(m=>`<div class="msg">${m.pfp?`<img src="${m.pfp}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle"> `:''}<b></b> <span></span></div>`).join('');
+ [...chatbox.children].forEach((el,i)=>{el.querySelector('b').innerHTML='';el.querySelector('b').append(d.messages[i].user);if(d.messages[i].user.toLowerCase()==='noxi'){const bd=document.createElement('span');bd.className='badge';bd.title='Founder — Owner of Noxi Hub';bd.textContent=' 👑';el.querySelector('b').append(bd)}el.querySelector('b').append(':');el.querySelector('span').textContent=d.messages[i].text});
+ chatbox.scrollTop=chatbox.scrollHeight;if(d.online)online.textContent=d.online+(d.online===1?' person online':' people online')}
+async function sendMsg(){const t=msg.value.trim();if(!t)return;msg.value='';await post('/api/messages',{text:t});loadChat()}
+setInterval(loadChat,2000);
+function aiSay(who,t){const d=document.createElement('div');d.className='msg';const b=document.createElement('b');b.textContent=who+': ';d.append(b,t);aibox.append(d);aibox.scrollTop=aibox.scrollHeight}
+function aiReply(q){q=q.toLowerCase();
+ if(q.includes('joke'))return 'Why did Santa go to music school? To improve his wrapping skills! 🎁';
+ if(q.includes('game idea'))return 'Game idea: a cozy snowball tower-defense where you protect Noxi hub cabin from the Grinch. ⛄';
+ if(q.includes('who made')||q.includes('creator')||q.includes('noxi'))return "Noxi made this — founder and owner of Noxi Hub 👑";
+ if(q.includes('hello')||q.includes('hi'))return 'Hello! Ask me for a game idea, a joke, or simple math like 12*8.';
+ const m=q.match(/(-?\d+(?:\.\d+)?)\s*([+\-*x\/])\s*(-?\d+(?:\.\d+)?)/);
+ if(m){const a=+m[1],b=+m[3];const r=m[2]==='+'?a+b:m[2]==='-'?a-b:m[2]==='/'?(b?a/b:'cannot divide by zero'):a*b;return 'That equals '+r+'.'}
+ if(q.includes('time'))return 'the time is '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+ return "I'm Noxi AI, a little helper built into the site. Try asking for a game idea, a joke, the time, or math! ❄️"}
+function quickAI(t){aimsg.value=t;askAI()}
+function askAI(){const t=aimsg.value.trim();if(!t)return;aimsg.value='';aiSay(me||'You',t);aiSay('Noxi AI','typing…');setTimeout(()=>{aibox.lastChild.lastChild.textContent=aiReply(t)},600)}
+async function setPfp(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{mypfp.src=r.result;const[ok,d]=await post('/api/pfp',{pfp:r.result});if(!ok)alert(d.error||'Could not save picture')};r.readAsDataURL(f)}
+async function applySite(){try{const d=await(await fetch('/api/site')).json();
+ if(d.name){document.title=d.name;document.querySelector('h1').textContent=d.name;sitename.value=d.name}
+ if(d.icon){let l=document.querySelector('link[rel=icon]');l.href=d.icon}}catch(e){}}
+applySite();
+async function saveSiteName(){const[ok,d]=await post('/api/site',{name:sitename.value});ok?applySite():alert(d.error)}
+function saveSiteIcon(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{const[ok,d]=await post('/api/site',{icon:r.result});ok?applySite():alert(d.error)};r.readAsDataURL(f)}
+let myStars=5;stars.onclick=e=>{const r=stars.getBoundingClientRect();myStars=Math.max(1,Math.min(5,Math.ceil((e.clientX-r.left)/r.width*5)));stars.textContent='★'.repeat(myStars)+'☆'.repeat(5-myStars)};
+async function loadReviews(){const d=await(await fetch('/api/reviews')).json();const list=d.reviews||[];
+ if(!list.length){reviews.innerHTML='<div class="tile">No reviews yet — be the first!</div>';return}
+ const card=m=>`<div class="tile" style="min-width:240px;text-align:left"><b style="color:#ffcf6e">${'★'.repeat(m.stars)}${'☆'.repeat(5-m.stars)}</b><div></div><small></small></div>`;
+ reviews.innerHTML=list.map(card).join('')+list.map(card).join('');
+ [...reviews.children].forEach((el,i)=>{const m=list[i%list.length];el.querySelector('div').textContent=m.feedback+(m.idea?' 💡 '+m.idea:'');el.querySelector('small').textContent='— '+m.user})}
+async function sendReview(){const[ok,d]=await post('/api/reviews',{stars:myStars,feedback:fbtext.value,idea:fbidea.value});if(ok){fbtext.value=fbidea.value='';loadReviews();alert('Thanks for the review!')}else alert(d.error||'Log in first')}
+loadReviews();setInterval(loadReviews,15000);
+async function saveProfile(kind){const payload=kind==='display'?{display:dispname.value}:{username:newuser.value};
+ const[ok,d]=await post('/api/profile',payload);if(ok){me=d.display;hello.textContent='Welcome, '+me+' ❄️';alert('Saved!')}else alert(d.error)}
+aiSay('Noxi AI','Hi! I live in the AI category. Ask me something ❄️');
+function tick(){const d=new Date();clock.textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'});date.textContent=d.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})}
+tick();setInterval(tick,1000);
+const subs=["Hello im Noxi this is a note im the creator/founder of Noxi Hub this is meant for school so feel free to explore","I worked really hard on this website so please show support",null,"I made this after school cause I actually go to school","leave any ideas or feedback with the feedback button below!"];let si=0;
+function rotateSub(){sub.style.opacity=0;setTimeout(()=>{sub.textContent=subs[si]||('the time is '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));sub.style.opacity=1;si=(si+1)%subs.length},800)}
+rotateSub();setInterval(rotateSub,4200);
+setInterval(()=>{const m=document.createElement('div');m.className='meteor';m.style.left=(45+Math.random()*55)+'vw';m.style.top=(Math.random()*32)+'vh';document.body.appendChild(m);setTimeout(()=>m.remove(),1500)},1400);
+if(token&&me)enter({token,username:me});
+</script></body></html>
